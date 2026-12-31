@@ -1,0 +1,10 @@
+standing up: 29 videos, 28 people, 149 stands counted by eye
+  ours        right in 29 of 29, stands missed 0, stands too many 0
+  knee angle  right in 12 of 29, stands missed 55, stands too many 0
+  head peaks  right in 29 of 29, stands missed 0, stands too many 0
+
+other moves: 47 videos, 26 people, 0 stands counted by eye
+  ours        right in 46 of 47, stands missed 0, stands too many 1
+    S27_A08_T01 said 1, was 0
+  knee angle  right in 47 of 47, stands missed 0, stands too many 0
+  head peaks  right in 0 of 47, stands missed 0, stands too many 148

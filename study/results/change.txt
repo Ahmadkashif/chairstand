@@ -1,0 +1,14 @@
+
+spread of one test 0.67 stands: people called down at test 3 or 4, in 100
+                                         no change       3 fewer at once  3 fewer in two steps       4 fewer at once
+any drop from last time                         58                   100                   100                   100
+2 or more below last time                       13                    95                    84                   100
+3 or more below last time                        1                    69                    31                    94
+chairstand                                       4                    98                    81                   100
+
+spread of one test 0.97 stands: people called down at test 3 or 4, in 100
+                                         no change       3 fewer at once  3 fewer in two steps       4 fewer at once
+any drop from last time                         67                    99                    99                   100
+2 or more below last time                       28                    91                    84                    98
+3 or more below last time                        8                    67                    46                    88
+chairstand                                      13                    93                    79                    99
