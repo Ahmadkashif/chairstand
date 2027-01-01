@@ -4,7 +4,7 @@ chairstand, first version. Checked December 31, 2026. Port 5213.
 
 ## Tests
 - Unit and API: 104 of 104 pass, on January 1, 2027, with each workspace on its own time zone.
-- Browser: 30 tests, on laptop and phone size, against a production build from the same clean copy. In the full run 29 passed. The one with a real video ran out of its 150 seconds on a busy computer, still counting. With a limit of 280 seconds it passed 4 of 4 times, run by itself on both sizes.
+- Browser: 32 of 32 pass in one full run, on laptop and phone size, against a production build, on January 1, 2027. On December 31, with a real video, one test ran out of its 150 seconds on a busy computer, still counting. With a limit of 280 seconds it passed 4 of 4 times, run by itself on both sizes.
 - `npm audit`: 0 known problems.
 - A backup was restored into an empty folder, and an account in it could sign in and see its classes.
 
