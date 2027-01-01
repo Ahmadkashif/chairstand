@@ -135,6 +135,32 @@ test("the camera: nothing leaves the device, and the person has the last word", 
   expect(sent).toEqual([]); expect(large).toEqual([]); expect(errors).toEqual([]);
 });
 
+test("the camera reads no pictures after the count, and reads again for another one", async ({ page, context }) => {
+  test.setTimeout(150_000);
+  await context.grantPermissions(["camera"]);
+  // Each picture that is read is drawn, so the drawing is wiped once for each. The page's clock can jump over the 30 seconds.
+  await page.addInitScript(() => {
+    const w = window as unknown as { pictures: number; skip: number }, wipe = CanvasRenderingContext2D.prototype.clearRect, clock = performance.now.bind(performance);
+    w.pictures = 0; w.skip = 0; performance.now = () => clock() + w.skip;
+    CanvasRenderingContext2D.prototype.clearRect = function (...a) { if (this.canvas.closest(".view")) w.pictures++; return wipe.apply(this, a); };
+  });
+  const pictures = () => page.evaluate(() => (window as unknown as { pictures: number }).pictures);
+  const reads = async () => { const was = await pictures(); await expect.poll(pictures, { timeout: 30_000 }).toBeGreaterThan(was + 2); };
+  const rests = async () => { const was = await pictures(); await page.waitForTimeout(3000); expect(await pictures()).toBe(was); };
+  const count = async () => {
+    await page.getByRole("button", { name: "Start 30 seconds" }).click({ timeout: 60_000 });
+    await expect(page.locator('.run[data-phase="go"]')).toBeVisible({ timeout: 30_000 }); await reads();
+    await page.evaluate(() => { (window as unknown as { skip: number }).skip += 31_000; });
+    await expect(page.getByText("The camera counted 0.")).toBeVisible({ timeout: 30_000 });
+  };
+  await sample(page); await openClass(page); await page.getByRole("button", { name: /^Walt/ }).click();
+  await count(); await rests();
+  await page.getByRole("button", { name: "Do it again" }).click(); await reads();
+  await count(); await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.locator(".stage .told")).toContainText("0 stands", { timeout: 30_000 }); await rests();
+  await page.getByRole("button", { name: "Another test for Walt H." }).click(); await reads();
+});
+
 test("a video from the device is read in the browser", async ({ page, context }) => {
   // STAND_VIDEO is a film of one person, STAND_COUNT how often they stood up. Without them a film with nobody in it is used.
   test.setTimeout(400_000);

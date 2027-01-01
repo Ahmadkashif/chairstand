@@ -63,7 +63,7 @@ function Run({ who, way, day, sound, saved, next, nextName }: { who: Who; way: W
   function finish(count: number) {
     if (now.current !== "go") return;
     now.current = "done"; setPhase("done"); setN(count); setLeft(0); if (seeing) setSeen(count);
-    if (way === "file") video.current?.pause();
+    if (way === "file") video.current?.pause(); else if (canvas.current) draw(canvas.current, canvas.current.width, canvas.current.height, undefined);
     tell(ear.current, `Stop. ${count}.`, "stop");
   }
   const done = useRef(finish); done.current = finish;
@@ -87,6 +87,8 @@ function Run({ who, way, day, sound, saved, next, nextName }: { who: Who; way: W
       const step = () => {
         if (stop || !canvas.current) return;
         frame = requestAnimationFrame(step);
+        // Nobody uses the pictures after the count, and reading them makes the page slow.
+        if (now.current === "done" || now.current === "saved") return;
         if (v.readyState < 2 || !v.videoWidth || v.currentTime === last) return;
         last = v.currentTime; stamp = Math.max(stamp + 1, performance.now());
         const t = clock(), p = model.detectForVideo(v, stamp).landmarks[0], took = performance.now() - stamp;
