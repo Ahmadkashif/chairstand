@@ -7,8 +7,9 @@ import { Stacks } from "@/client/stacks";
 import { Balance } from "@/client/test-day";
 import { change, HEADS, say } from "@/engine/change";
 import { sayDay } from "@/engine/days";
-import { classesOf, maySee, personOf, talksOf, type TestRow, testsOf, today } from "@/product/people";
+import { classesOf, maySee, personOf, talksOf, type TestRow, testsOf } from "@/product/people";
 import { pageWorkspace } from "@/server/page";
+import { today } from "@/server/zone";
 
 export const metadata: Metadata = { title: "Person" };
 const how = (t: TestRow) => (t.kind === "balance" ? "Stopwatch" : t.how === "camera" ? (t.arms || t.seen === t.score ? "Camera" : `Camera said ${t.seen}, changed by ${t.by_name}`) : t.how === "tap" ? "Tapped" : "Typed in");
@@ -19,7 +20,7 @@ export default async function Page({ params }: PageProps<"/app/people/[id]">) {
   if (!p) notFound();
   const back = <p className="back"><Link href={`/app/classes/${p.class.id}`}>{p.class.name}</Link></p>;
   if (!maySee(ws, p.class, p)) return <>{back}<h1>{p.name}</h1><p>{p.name} keeps results with the instructor. If that changes, the instructor can write it down here.</p></>;
-  const day = today(), tests = testsOf(ws, p.id), balance = testsOf(ws, p.id, "balance"), talks = talksOf(ws, p.id), c = change(tests);
+  const day = today(ws), tests = testsOf(ws, p.id), balance = testsOf(ws, p.id, "balance"), talks = talksOf(ws, p.id), c = change(tests);
   return (
     <>
       {back}

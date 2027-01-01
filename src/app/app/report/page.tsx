@@ -4,14 +4,15 @@ import { Print } from "@/client/hall-forms";
 import { one } from "@/engine/change";
 import { addWeeks, isDay, sayDay } from "@/engine/days";
 import { armsLine, FEWEST } from "@/engine/report";
-import { classesOf, today } from "@/product/people";
+import { classesOf } from "@/product/people";
 import { classReport } from "@/product/report";
 import { pageWorkspace } from "@/server/page";
+import { today } from "@/server/zone";
 
 export const metadata: Metadata = { title: "Before and after" };
 
 export default async function Page({ searchParams }: PageProps<"/app/report">) {
-  const ws = await pageWorkspace(), q = await searchParams, pick = (k: string, or: string) => (typeof q[k] === "string" && isDay(q[k]) ? q[k] : or), to = pick("to", today()), from = pick("from", addWeeks(to, -52));
+  const ws = await pageWorkspace(), q = await searchParams, pick = (k: string, or: string) => (typeof q[k] === "string" && isDay(q[k]) ? q[k] : or), to = pick("to", today(ws)), from = pick("from", addWeeks(to, -52));
   const classes = classesOf(ws), id = classes.find((c) => c.id === q.class)?.id, { title, report: r } = classReport(ws, id, from, to), top = r ? Math.max(8, ...r.dots.flatMap((d) => [d.before, d.after])) : 0;
   return (
     <>

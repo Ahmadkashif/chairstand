@@ -5,6 +5,7 @@ import { db } from "../server/db.ts";
 import { notFound, Oops } from "../server/errors.ts";
 import { assertRoom } from "../server/plans.ts";
 import type { Workspace } from "../server/workspace.ts";
+import { today } from "../server/zone.ts";
 
 export type Class = { id: string; name: string; note: string; leader_id: string | null };
 export type Person = { id: string; class_id: string; name: string; note: string; camera_ok: number; share_ok: number; agreed_on: string | null; gone: number };
@@ -12,10 +13,9 @@ export type TestRow = { id: string; person_id: string; kind: "chair" | "balance"
 export type TalkRow = { id: string; person_id: string; day: string; text: string; by_name: string };
 type Data = Pick<Workspace, "data">;
 
-export const today = () => new Date().toISOString().slice(0, 10);
-/** Someone west of Greenwich may be a day behind us, someone east a day ahead. */
-const latest = () => new Date(Date.now() + 14 * 3600_000).toISOString().slice(0, 10);
-const Past = z.string().refine(isDay, "Choose a date").refine((d) => d <= latest(), "That date is in the future").refine((d) => d >= "2000-01-01", "That date is too long ago");
+/** Nobody can write down a day that has not come yet where they are. */
+export function notAhead(ws: { id: string }, day: string) { if (day > today(ws)) throw new Oops(400, "That date is in the future"); }
+const Past = z.string().refine(isDay, "Choose a date").refine((d) => d >= "2000-01-01", "That date is too long ago");
 const Name = z.string().trim().min(1, "Type a name").max(60);
 
 export const NewClass = z.object({ name: Name, note: z.string().trim().max(300).default(""), leader_id: z.string().max(60).nullish() });
@@ -83,6 +83,7 @@ export function checkResult(kind: "chair" | "balance", r: { score: number; arms:
 const taken = "There is already a test for that day. Change or delete that one.";
 export function addTest(ws: Workspace, given: z.infer<typeof NewTest>): TestRow {
   const p = openPerson(ws, given.person_id), score = checkResult(given.kind, given), chair = given.kind === "chair";
+  notAhead(ws, given.day);
   if (p.gone) throw new Oops(400, `${p.name} has left the class. Bring them back first.`);
   if (given.how === "camera" && !chair) throw new Oops(400, "The camera counts chair stands only.");
   if (given.how === "camera" && !p.camera_ok) throw new Oops(400, `${p.name} has not agreed to the camera. Count by tapping.`);
@@ -100,6 +101,7 @@ export function testOf(ws: Workspace, id: string) {
 }
 export function changeTest(ws: Workspace, id: string, given: z.infer<typeof TestChange>) {
   const { test, person } = testOf(ws, id), score = checkResult(test.kind, given);
+  if (given.day !== test.day) notAhead(ws, given.day);
   if (ws.data.list<TestRow>("test", { where: { person_id: person.id, kind: test.kind, day: given.day } }).some((t) => t.id !== id)) throw new Oops(409, taken);
   const now = ws.data.update<TestRow>("test", id, { day: given.day, score, arms: test.kind === "chair" && given.arms, note: given.note });
   ws.record("test.changed", person.name, trace(person, test), trace(person, now));
@@ -110,7 +112,7 @@ export function addPeople(ws: Workspace, classId: string, names: string[], more:
   const c = classOf(ws, classId);
   return db().transaction(() => names.map((name) => {
     assertRoom(ws.id, "people");
-    const p = ws.data.insert<Person>("person", { class_id: c.id, name, ...more, agreed_on: more.camera_ok || more.share_ok ? today() : null });
+    const p = ws.data.insert<Person>("person", { class_id: c.id, name, ...more, agreed_on: more.camera_ok || more.share_ok ? today(ws) : null });
     ws.record("person.added", name, undefined, { class: c.name });
     return p;
   }))();
