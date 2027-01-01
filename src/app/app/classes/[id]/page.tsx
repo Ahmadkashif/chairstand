@@ -6,13 +6,14 @@ import { ClassForm, PeopleForm } from "@/client/hall-forms";
 import { TestDay } from "@/client/test-day";
 import { HEADS } from "@/engine/change";
 import { sayDay } from "@/engine/days";
-import { classOf, peopleIn, seats, teamOf, today } from "@/product/people";
+import { classOf, peopleIn, seats, teamOf } from "@/product/people";
 import { pageWorkspace } from "@/server/page";
+import { today } from "@/server/zone";
 
 export const metadata: Metadata = { title: "Test day" };
 
 export default async function Page({ params }: PageProps<"/app/classes/[id]">) {
-  const ws = await pageWorkspace(), { id } = await params, day = today();
+  const ws = await pageWorkspace(), { id } = await params, day = today(ws);
   const c = (() => { try { return classOf(ws, id); } catch { return null; } })();
   if (!c) notFound();
   const all = seats(ws, c), gone = peopleIn(ws, c.id).filter((p) => p.gone), dropped = all.filter((s) => s.change.standing === "down" || s.change.standing === "watch");

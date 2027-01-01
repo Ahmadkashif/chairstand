@@ -2,7 +2,8 @@ import { addWeeks } from "../engine/days.ts";
 import { record } from "../server/audit.ts";
 import { db } from "../server/db.ts";
 import type { Scoped } from "../server/scoped.ts";
-import { type Class, type Person, type TestRow, today, trace } from "./people.ts";
+import { type Class, type Person, type TestRow, trace } from "./people.ts";
+import { today } from "../server/zone.ts";
 
 type One = { name: string; note?: string; scores: number[]; camera?: false; share?: false; fixed?: [at: number, seen: number]; balance?: number[]; talk?: string };
 /** Weeks before today of each test day, oldest first. */
@@ -30,7 +31,7 @@ export const CLASSES: { name: string; note: string; days: number[]; people: One[
 /** Fills a sample center. Used by "try it with sample data" and by `npm run seed`. Every name and number is made up. */
 export function seedSample({ id, data }: { id: string; data: Scoped }) {
   const user = db().prepare("select u.id, u.name from member m join user u on u.id = m.userId where m.organizationId = ? limit 1").get(id) as { id: string; name: string } | undefined;
-  const now = today(), by = user?.name ?? "Instructor", past: { day: string; action: string; subject: string; after?: unknown }[] = [];
+  const now = today({ id }), by = user?.name ?? "Instructor", past: { day: string; action: string; subject: string; after?: unknown }[] = [];
   db().transaction(() => {
     db().prepare("update organization set name = ? where id = ?").run("Sample Senior Center", id);
     for (const c of CLASSES) {
